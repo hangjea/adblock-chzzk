@@ -1,0 +1,42 @@
+{
+  "action": {
+    "default_icon": {
+      "128": "icons/icon128.png",
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png"
+    },
+    "default_popup": "popup.html",
+    "default_title": "치지직 광고 차단"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "js": [
+        "content.js"
+      ],
+      "matches": [
+        "*://*.chzzk.naver.com/*",
+        "*://*.naver.com/*"
+      ],
+      "run_at": "document_start"
+    }
+  ],
+  "description": "치지직(Chzzk) 라이브의 영상 광고를 빠르게 넘깁니다. 광고를 숨기거나 막지 않아 재생이 멈추지 않습니다.",
+  "host_permissions": [
+    "*://*.chzzk.naver.com/*",
+    "*://*.naver.com/*"
+  ],
+  "icons": {
+    "128": "icons/icon128.png",
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png"
+  },
+  "manifest_version": 3,
+  "name": "치지직 광고 차단",
+  "permissions": [
+    "storage"
+  ],
+  "version": "1.4.0"
+}

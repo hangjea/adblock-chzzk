@@ -1,4 +1,4 @@
-// 치지직 광고 넘기기 전용 (v1.4.0)
+// 치지직 광고 넘기기 전용 (v1.4.1)
 // 아무것도 숨기거나 막지 않는다. 광고 요소(display:none)를 건드리면
 // 치지직이 광고 차단을 감지하고 재생을 멈추기 때문이다.
 // 음소거는 하지 않는다 (v1.3.0에서 광고 후 음소거가 풀리지 않는 문제로 제거).
@@ -73,7 +73,7 @@
   function getState(video) {
     let s = videoState.get(video);
     if (!s) {
-      s = { inAd: false };
+      s = { inAd: false, seeked: false };
       videoState.set(video, s);
     }
     return s;
@@ -83,6 +83,7 @@
     const s = getState(video);
     if (!s.inAd) return;
     s.inAd = false;
+    s.seeked = false;
     try { video.playbackRate = 1; } catch (_) {}
   }
 
@@ -100,15 +101,16 @@
     s.inAd = true;
 
     // 광고 구간: 소리는 건드리지 않고 빠르게 재생해서 넘긴다.
-    // 플레이어가 값을 되돌릴 수 있어서 매번 다시 적용한다.
-    if (video.playbackRate !== 16) {
-      try { video.playbackRate = 16; } catch (_) {}
+    // 16배속은 버퍼가 못 따라와 1초씩 멈추는 문제가 있어 4배속으로 낮췄다.
+    if (video.playbackRate !== 4) {
+      try { video.playbackRate = 4; } catch (_) {}
     }
     // SKIP 버튼이 활성화되는 즉시 누른다
     if (tryClickSkip(container)) return;
-    // seek이 허용되면 끝으로 이동
-    if (isFinite(video.duration) && video.duration > 0) {
-      try { video.currentTime = Math.max(0, video.duration - 0.1); } catch (_) {}
+    // seek은 광고당 한 번만. 반복 seek이 버퍼링 멈춤의 원인이었다.
+    if (!s.seeked && isFinite(video.duration) && video.duration > 0) {
+      s.seeked = true;
+      try { video.currentTime = Math.max(0, video.duration - 0.5); } catch (_) {}
     }
   }
 
